@@ -1,1 +1,184 @@
 
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bhuvi Study Hub</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1020;color:#f1f5f9;
+ font-family:Arial,sans-serif;padding:18px;
+}
+header{text-align:center;padding:22px 5px}
+h1{color:#8b9cff;margin-bottom:8px}
+p{color:#aab4ca}
+.card{
+ background:#171f35;padding:18px;border-radius:16px;
+ margin:15px 0;border:1px solid #293653;
+}
+h2{font-size:19px;color:#9eafff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.subject{
+ background:#202b47;padding:16px;border-radius:12px;
+ text-align:center
+}
+.subject b{display:block;font-size:19px;margin-bottom:8px}
+button{
+ background:#6678f5;color:white;border:0;
+ padding:12px 16px;border-radius:10px;
+ font-weight:bold;cursor:pointer;margin:5px;
+}
+input{
+ background:#0b1020;color:white;padding:11px;
+ border:1px solid #465477;border-radius:8px;
+ width:100%;margin:7px 0;
+}
+.task{display:block;padding:12px;border-bottom:1px solid #303b56}
+.task input{width:auto;margin-right:10px}
+.progress{
+ height:13px;background:#303b56;border-radius:20px;
+ overflow:hidden;margin:12px 0;
+}
+#bar{height:100%;width:0;background:#7c8cff}
+#clock{font-size:42px;text-align:center;font-weight:bold}
+footer{text-align:center;color:#77839c;padding:25px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🚀 BHUVI STUDY HUB</h1>
+<p>NEET 2027 | Dream MBBS | Daily Discipline</p>
+<h3 id="date"></h3>
+</header>
+
+<div class="card">
+<h2>📊 Today's Progress</h2>
+<h1 id="percent">0%</h1>
+<div class="progress"><div id="bar"></div></div>
+<p id="count">0 / 8 Tasks Completed</p>
+</div>
+
+<div class="card">
+<h2>📚 My Subjects</h2>
+<div class="grid">
+<div class="subject"><b>⚡ Physics</b>Concept + DPP</div>
+<div class="subject"><b>🧪 Chemistry</b>Revision + Questions</div>
+<div class="subject"><b>🌿 Botany</b>NCERT + MCQ</div>
+<div class="subject"><b>🧬 Zoology</b>NCERT + MCQ</div>
+</div>
+</div>
+
+<div class="card">
+<h2>✅ Daily Checklist</h2>
+<div id="tasks">
+<label class="task"><input type="checkbox">Physics Lecture</label>
+<label class="task"><input type="checkbox">Physics DPP / Questions</label>
+<label class="task"><input type="checkbox">Physical Chemistry</label>
+<label class="task"><input type="checkbox">Inorganic Chemistry</label>
+<label class="task"><input type="checkbox">Biology NCERT</label>
+<label class="task"><input type="checkbox">Biology MCQ Practice</label>
+<label class="task"><input type="checkbox">Revision</label>
+<label class="task"><input type="checkbox">Test / PYQ Practice</label>
+</div>
+<button onclick="resetTasks()">Reset Checklist</button>
+</div>
+
+<div class="card">
+<h2>⏱️ Study Timer</h2>
+<div id="clock">25:00</div>
+<div style="text-align:center">
+<button onclick="startTimer()">Start</button>
+<button onclick="pauseTimer()">Pause</button>
+<button onclick="resetTimer()">Reset</button>
+</div>
+<p style="text-align:center">Focus on one task at a time.</p>
+</div>
+
+<div class="card">
+<h2>🎯 Test Score Tracker</h2>
+<input id="score" type="number" placeholder="Your marks (out of 720)" min="0" max="720">
+<button onclick="saveScore()">Save Score</button>
+<h3 id="lastScore">No score saved yet</h3>
+</div>
+
+<div class="card">
+<h2>🔥 My Goal</h2>
+<h3>NEET 2027 — MBBS</h3>
+<p>Consistency beats excuses. Every day counts!</p>
+</div>
+
+<footer>
+Made for Bhuvi ❤️ | Study Hard, Stay Consistent
+</footer>
+
+<script>
+document.getElementById("date").textContent=
+new Date().toLocaleDateString("en-IN",{dateStyle:"full"});
+
+const checks=[...document.querySelectorAll("#tasks input")];
+
+function update(){
+ let done=checks.filter(x=>x.checked).length;
+ let pct=Math.round(done/checks.length*100);
+ document.getElementById("percent").textContent=pct+"%";
+ document.getElementById("bar").style.width=pct+"%";
+ document.getElementById("count").textContent=
+ done+" / "+checks.length+" Tasks Completed";
+ localStorage.setItem("bhuviTasks",
+ JSON.stringify(checks.map(x=>x.checked)));
+}
+let saved=JSON.parse(localStorage.getItem("bhuviTasks")||"[]");
+checks.forEach((x,i)=>x.checked=!!saved[i]);
+checks.forEach(x=>x.addEventListener("change",update));
+update();
+
+function resetTasks(){
+ if(confirm("Reset today's checklist?")){
+ checks.forEach(x=>x.checked=false);
+ update();
+ }
+}
+
+let seconds=1500,interval=null;
+function display(){
+ let m=Math.floor(seconds/60);
+ let s=seconds%60;
+ document.getElementById("clock").textContent=
+ String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+function startTimer(){
+ if(interval)return;
+ interval=setInterval(()=>{
+ if(seconds>0){seconds--;display();}
+ else{pauseTimer();alert("Focus session complete!");}
+ },1000);
+}
+function pauseTimer(){
+ clearInterval(interval);interval=null;
+}
+function resetTimer(){
+ pauseTimer();seconds=1500;display();
+}
+display();
+
+function saveScore(){
+ let v=Number(document.getElementById("score").value);
+ if(!Number.isInteger(v)||v<0||v>720){
+ alert("Enter marks between 0 and 720");return;
+ }
+ localStorage.setItem("bhuviScore",v);
+ showScore();
+}
+function showScore(){
+ let v=localStorage.getItem("bhuviScore");
+ document.getElementById("lastScore").textContent=
+ v===null?"No score saved yet":"Last Score: "+v+" / 720";
+}
+showScore();
+</script>
+</body>
+</html>
+
